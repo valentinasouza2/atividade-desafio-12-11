@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Controle de Estoque - Produtos de Limpeza</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Estilos para a tela de login */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        }
+        
+        .login-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .login-form h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .alert {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        /* Estilos para a tela principal */
+        .header {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .nav-btn {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .nav-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        /* Estilos para as telas de cadastro e estoque */
+        .screen {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .screen-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .search-box {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px 0 0 5px;
+        }
+        
+        .search-box button {
+            padding: 10px 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: var(--light-color);
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .action-btn {
+            padding: 5px 10px;
+            margin-right: 5px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .btn-edit {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-delete {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-back {
+            background-color: #95a5a6;
+            color: white;
+        }
+        
+        /* Estilos para formulários de produto e estoque */
+        .product-form, .stock-form {
+            background-color: var(--light-color);
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-field {
+            flex: 1 1 200px;
+        }
+        
+        .form-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .stock-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .stock-action {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            border: 2px solid var(--primary-color);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .stock-action.selected {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Tela de Login -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-form">
+            <h1>Controle de Estoque</h1>
+            <div id="loginError" class="alert alert-danger hidden">
+                Usuário ou senha incorretos!
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Usuário</label>
+                    <input type="text" id="username" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tela Principal -->
+    <div id="mainScreen" class="hidden">
+        <div class="header">
+            <div class="container">
+                <div class="header-content">
+                    <h1>Sistema de Controle de Estoque</h1>
+                    <div class="user-info">
+                        <span id="loggedUser">Usuário</span>
+                        <button id="logoutBtn" class="btn btn-primary">Sair</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="nav-buttons">
+                <div id="productNav" class="nav-btn">Cadastro de Produtos</div>
+                <div id="stockNav" class="nav-btn">Gestão de Estoque</div>
+            </div>
+
+            <!-- Tela de Cadastro de Produtos -->
+            <div id="productScreen" class="screen hidden">
+                <div class="screen-header">
+                    <h2>Cadastro de Produtos</h2>
+                    <button id="backToMainFromProducts" class="btn btn-back">Voltar</button>
+                </div>
+
+                <div class="product-form">
+                    <h3>Adicionar/Editar Produto</h3>
+                    <form id="productForm">
+                        <input type="hidden" id="productId">
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label for="productName">Nome do Produto</label>
+                                <input type="text" id="productName" class="form-control" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="productCategory">Categoria</label>
+                                <select id="productCategory" class="form-control" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="Detergente">Detergente</option>
+                                    <option value="Desinfetante">Desinfetante</option>
+                                    <option value="Sabão em Pó">Sabão em Pó</option>
+                                    <option value="Esponja">Esponja</option>
+                                    <option value="Pano de Limpeza">Pano de Limpeza</option>
+                                    <option value="Álcool">Álcool</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label for="productComposition">Composição Química</label>
+                                <input type="text" id="productComposition" class="form-control">
+                            </div>
+                            <div class="form-field">
+                                <label for="productFragrance">Fragrância</label>
+                                <input type="text" id="productFragrance" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label for="productVolume">Volume/Quantidade</label>
+                                <input type="text" id="productVolume" class="form-control" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="productPackage">Tipo de Embalagem</label>
+                                <select id="productPackage" class="form-control" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="Plástica">Plástica</option>
+                                    <option value="Spray">Spray</option>
+                                    <option value="Refil">Refil</option>
+                                    <option value="Sachê">Sachê</option>
+                                    <option value="Outro">Outro</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label for="productApplication">Aplicação</label>
+                                <select id="productApplication" class="form-control" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="Doméstica">Doméstica</option>
+                                    <option value="Industrial">Industrial</option>
+                                    <option value="Hospitalar">Hospitalar</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label for="productMinStock">Estoque Mínimo</label>
+                                <input type="number" id="productMinStock" class="form-control" required min="0">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label for="productLot">Lote</label>
+                                <input type="text" id="productLot" class="form-control" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="productExpiry">Data de Validade</label>
+                                <input type="date" id="productExpiry" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="button" id="cancelProduct" class="btn btn-back">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Salvar Produto</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" id="productSearch" placeholder="Buscar produto...">
+                    <button id="searchProductBtn">Buscar</button>
+                </div>
+
+                <table id="productsTable">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Categoria</th>
+                            <th>Volume</th>
+                            <th>Embalagem</th>
+                            <th>Estoque</th>
+                            <th>Estoque Mín.</th>
+                            <th>Validade</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsList">
+                        <!-- Produtos serão carregados aqui -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Tela de Gestão de Estoque -->
+            <div id="stockScreen" class="screen hidden">
+                <div class="screen-header">
+                    <h2>Gestão de Estoque</h2>
+                    <button id="backToMainFromStock" class="btn btn-back">Voltar</button>
+                </div>
+
+                <div id="stockAlert" class="alert-warning hidden">
+                    Atenção: O estoque deste produto está abaixo do mínimo configurado!
+                </div>
+
+                <div class="stock-actions">
+                    <div id="entryAction" class="stock-action selected">Entrada</div>
+                    <div id="exitAction" class="stock-action">Saída</div>
+                </div>
+
+                <div class="stock-form">
+                    <h3>Movimentação de Estoque</h3>
+                    <form id="stockForm">
+                        <input type="hidden" id="stockProductId">
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label for="stockProduct">Produto</label>
+                                <select id="stockProduct" class="form-control" required>
+                                    <option value="">Selecione um produto...</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label for="stockQuantity">Quantidade</label>
+                                <input type="number" id="stockQuantity" class="form-control" required min="1">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label for="stockDate">Data da Movimentação</label>
+                                <input type="date" id="stockDate" class="form-control" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="stockResponsible">Responsável</label>
+                                <input type="text" id="stockResponsible" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="btn btn-primary">Registrar Movimentação</button>
+                        </div>
+                    </form>
+                </div>
+
+                <table id="stockTable">
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Categoria</th>
+                            <th>Estoque Atual</th>
+                            <th>Estoque Mín.</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stockList">
+                        <!-- Produtos com estoque serão carregados aqui -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados simulados para demonstração
+        let users = [
+            { id: 1, username: "admin", password: "admin123", name: "Administrador" },
+            { id: 2, username: "funcionario", password: "func123", name: "Funcionário" }
+        ];
+
+        let products = [
+            {
+                id: 1,
+                name: "Detergente Líquido",
+                category: "Detergente",
+                composition: "Tensoativos aniônicos",
+                fragrance: "Limão",
+                volume: "500ml",
+                package: "Plástica",
+                application: "Doméstica",
+                minStock: 10,
+                currentStock: 15,
+                lot: "LOTE001",
+                expiry: "2025-12-31"
+            },
+            {
+                id: 2,
+                name: "Desinfetante",
+                category: "Desinfetante",
+                composition: "Cloreto de benzalcônio",
+                fragrance: "Pinho",
+                volume: "1L",
+                package: "Plástica",
+                application: "Hospitalar",
+                minStock: 5,
+                currentStock: 3,
+                lot: "LOTE002",
+                expiry: "2025-10-15"
+            },
+            {
+                id: 3,
+                name: "Sabão em Pó",
+                category: "Sabão em Pó",
+                composition: "Surfactantes e enzimas",
+                fragrance: "Lavanda",
+                volume: "1kg",
+                package: "Sachê",
+                application: "Doméstica",
+                minStock: 20,
+                currentStock: 25,
+                lot: "LOTE003",
+                expiry: "2026-05-20"
+            }
+        ];
+
+        let stockMovements = [];
+
+        // Elementos da interface
+        const loginScreen = document.getElementById('loginScreen');
+        const mainScreen = document.getElementById('mainScreen');
+        const productScreen = document.getElementById('productScreen');
+        const stockScreen = document.getElementById('stockScreen');
+        
+        const loginForm = document.getElementById('loginForm');
+        const loginError = document.getElementById('loginError');
+        const loggedUser = document.getElementById('loggedUser');
+        const logoutBtn = document.getElementById('logoutBtn');
+        
+        const productNav = document.getElementById('productNav');
+        const stockNav = document.getElementById('stockNav');
+        
+        const backToMainFromProducts = document.getElementById('backToMainFromProducts');
+        const backToMainFromStock = document.getElementById('backToMainFromStock');
+        
+        const productForm = document.getElementById('productForm');
+        const productsList = document.getElementById('productsList');
+        const productSearch = document.getElementById('productSearch');
+        const searchProductBtn = document.getElementById('searchProductBtn');
+        const cancelProduct = document.getElementById('cancelProduct');
+        
+        const stockForm = document.getElementById('stockForm');
+        const stockList = document.getElementById('stockList');
+        const stockProduct = document.getElementById('stockProduct');
+        const entryAction = document.getElementById('entryAction');
+        const exitAction = document.getElementById('exitAction');
+        const stockAlert = document.getElementById('stockAlert');
+
+        // Funções de navegação
+        function showScreen(screen) {
+            loginScreen.classList.add('hidden');
+            mainScreen.classList.add('hidden');
+            productScreen.classList.add('hidden');
+            stockScreen.classList.add('hidden');
+            
+            screen.classList.remove('hidden');
+        }
+
+        // Event Listeners
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                loggedUser.textContent = user.name;
+                showScreen(mainScreen);
+                loadProducts();
+                loadStockProducts();
+            } else {
+                loginError.classList.remove('hidden');
+            }
+        });
+
+        logoutBtn.addEventListener('click', function() {
+            showScreen(loginScreen);
+            loginForm.reset();
+            loginError.classList.add('hidden');
+        });
+
+        productNav.addEventListener('click', function() {
+            showScreen(productScreen);
+        });
+
+        stockNav.addEventListener('click', function() {
+            showScreen(stockScreen);
+        });
+
+        backToMainFromProducts.addEventListener('click', function() {
+            showScreen(mainScreen);
+            resetProductForm();
+        });
+
+        backToMainFromStock.addEventListener('click', function() {
+            showScreen(mainScreen);
+            resetStockForm();
+        });
+
+        // Funções para produtos
+        function loadProducts() {
+            productsList.innerHTML = '';
+            
+            // Ordenar produtos por nome (ordem alfabética)
+            const sortedProducts = [...products].sort((a, b) => a.name.localeCompare(b.name));
+            
+            sortedProducts.forEach(product => {
+                const row = document.createElement('tr');
+                
+                // Verificar se o estoque está abaixo do mínimo
+                const stockStatus = product.currentStock < product.minStock ? 
+                    `<span style="color: red;">${product.currentStock}</span>` : 
+                    product.currentStock;
+                
+                row.innerHTML = `
+                    <td>${product.name}</td>
+                    <td>${product.category}</td>
+                    <td>${product.volume}</td>
+                    <td>${product.package}</td>
+                    <td>${stockStatus}</td>
+                    <td>${product.minStock}</td>
+                    <td>${formatDate(product.expiry)}</td>
+                    <td>
+                        <button class="action-btn btn-edit" data-id="${product.id}">Editar</button>
+                        <button class="action-btn btn-delete" data-id="${product.id}">Excluir</button>
+                    </td>
+                `;
+                
+                productsList.appendChild(row);
+            });
+            
+            // Adicionar eventos aos botões de editar e excluir
+            document.querySelectorAll('.btn-edit').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    editProduct(productId);
+                });
+            });
+            
+            document.querySelectorAll('.btn-delete').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    deleteProduct(productId);
+                });
+            });
+        }
+
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            
+            if (product) {
+                document.getElementById('productId').value = product.id;
+                document.getElementById('productName').value = product.name;
+                document.getElementById('productCategory').value = product.category;
+                document.getElementById('productComposition').value = product.composition;
+                document.getElementById('productFragrance').value = product.fragrance;
+                document.getElementById('productVolume').value = product.volume;
+                document.getElementById('productPackage').value = product.package;
+                document.getElementById('productApplication').value = product.application;
+                document.getElementById('productMinStock').value = product.minStock;
+                document.getElementById('productLot').value = product.lot;
+                document.getElementById('productExpiry').value = product.expiry;
+                
+                // Scroll para o formulário
+                document.querySelector('.product-form').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function deleteProduct(id) {
+            if (confirm('Tem certeza que deseja excluir este produto?')) {
+                products = products.filter(p => p.id !== id);
+                loadProducts();
+                loadStockProducts();
+                alert('Produto excluído com sucesso!');
+            }
+        }
+
+        productForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const productId = document.getElementById('productId').value;
+            const name = document.getElementById('productName').value;
+            const category = document.getElementById('productCategory').value;
+            const composition = document.getElementById('productComposition').value;
+            const fragrance = document.getElementById('productFragrance').value;
+            const volume = document.getElementById('productVolume').value;
+            const package = document.getElementById('productPackage').value;
+            const application = document.getElementById('productApplication').value;
+            const minStock = parseInt(document.getElementById('productMinStock').value);
+            const lot = document.getElementById('productLot').value;
+            const expiry = document.getElementById('productExpiry').value;
+            
+            if (productId) {
+                // Editar produto existente
+                const index = products.findIndex(p => p.id === parseInt(productId));
+                if (index !== -1) {
+                    products[index] = {
+                        ...products[index],
+                        name,
+                        category,
+                        composition,
+                        fragrance,
+                        volume,
+                        package,
+                        application,
+                        minStock,
+                        lot,
+                        expiry
+                    };
+                }
+            } else {
+                // Adicionar novo produto
+                const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+                products.push({
+                    id: newId,
+                    name,
+                    category,
+                    composition,
+                    fragrance,
+                    volume,
+                    package,
+                    application,
+                    minStock,
+                    currentStock: 0,
+                    lot,
+                    expiry
+                });
+            }
+            
+            loadProducts();
+            loadStockProducts();
+            resetProductForm();
+            alert('Produto salvo com sucesso!');
+        });
+
+        cancelProduct.addEventListener('click', resetProductForm);
+
+        function resetProductForm() {
+            productForm.reset();
+            document.getElementById('productId').value = '';
+        }
+
+        searchProductBtn.addEventListener('click', function() {
+            const searchTerm = productSearch.value.toLowerCase();
+            
+            if (searchTerm) {
+                const filteredProducts = products.filter(p => 
+                    p.name.toLowerCase().includes(searchTerm) || 
+                    p.category.toLowerCase().includes(searchTerm)
+                );
+                
+                displayFilteredProducts(filteredProducts);
+            } else {
+                loadProducts();
+            }
+        });
+
+        function displayFilteredProducts(filteredProducts) {
+            productsList.innerHTML = '';
+            
+            filteredProducts.forEach(product => {
+                const row = document.createElement('tr');
+                
+                const stockStatus = product.currentStock < product.minStock ? 
+                    `<span style="color: red;">${product.currentStock}</span>` : 
+                    product.currentStock;
+                
+                row.innerHTML = `
+                    <td>${product.name}</td>
+                    <td>${product.category}</td>
+                    <td>${product.volume}</td>
+                    <td>${product.package}</td>
+                    <td>${stockStatus}</td>
+                    <td>${product.minStock}</td>
+                    <td>${formatDate(product.expiry)}</td>
+                    <td>
+                        <button class="action-btn btn-edit" data-id="${product.id}">Editar</button>
+                        <button class="action-btn btn-delete" data-id="${product.id}">Excluir</button>
+                    </td>
+                `;
+                
+                productsList.appendChild(row);
+            });
+            
+            // Re-adicionar eventos aos botões
+            document.querySelectorAll('.btn-edit').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    editProduct(productId);
+                });
+            });
+            
+            document.querySelectorAll('.btn-delete').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    deleteProduct(productId);
+                });
+            });
+        }
+
+        // Funções para estoque
+        function loadStockProducts() {
+            stockList.innerHTML = '';
+            stockProduct.innerHTML = '<option value="">Selecione um produto...</option>';
+            
+            // Ordenar produtos por nome (ordem alfabética)
+            const sortedProducts = [...products].sort((a, b) => a.name.localeCompare(b.name));
+            
+            sortedProducts.forEach(product => {
+                // Adicionar ao select de produtos
+                const option = document.createElement('option');
+                option.value = product.id;
+                option.textContent = product.name;
+                stockProduct.appendChild(option);
+                
+                // Adicionar à tabela de estoque
+                const row = document.createElement('tr');
+                
+                const status = product.currentStock < product.minStock ? 
+                    '<span style="color: red; font-weight: bold;">ESTOQUE BAIXO</span>' : 
+                    '<span style="color: green;">NORMAL</span>';
+                
+                const stockDisplay = product.currentStock < product.minStock ? 
+                    `<span style="color: red;">${product.currentStock}</span>` : 
+                    product.currentStock;
+                
+                row.innerHTML = `
+                    <td>${product.name}</td>
+                    <td>${product.category}</td>
+                    <td>${stockDisplay}</td>
+                    <td>${product.minStock}</td>
+                    <td>${status}</td>
+                `;
+                
+                stockList.appendChild(row);
+            });
+        }
+
+        entryAction.addEventListener('click', function() {
+            entryAction.classList.add('selected');
+            exitAction.classList.remove('selected');
+            stockAlert.classList.add('hidden');
+        });
+
+        exitAction.addEventListener('click', function() {
+            exitAction.classList.add('selected');
+            entryAction.classList.remove('selected');
+            
+            // Verificar se há produto selecionado e se o estoque está baixo
+            const productId = parseInt(stockProduct.value);
+            if (productId) {
+                const product = products.find(p => p.id === productId);
+                if (product && product.currentStock < product.minStock) {
+                    stockAlert.classList.remove('hidden');
+                }
+            }
+        });
+
+        stockProduct.addEventListener('change', function() {
+            if (exitAction.classList.contains('selected')) {
+                const productId = parseInt(this.value);
+                if (productId) {
+                    const product = products.find(p => p.id === productId);
+                    if (product && product.currentStock < product.minStock) {
+                        stockAlert.classList.remove('hidden');
+                    } else {
+                        stockAlert.classList.add('hidden');
+                    }
+                }
+            }
+        });
+
+        stockForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const productId = parseInt(stockProduct.value);
+            const quantity = parseInt(stockQuantity.value);
+            const date = stockDate.value;
+            const responsible = stockResponsible.value;
+            const isEntry = entryAction.classList.contains('selected');
+            
+            if (!productId || !quantity || !date || !responsible) {
+                alert('Por favor, preencha todos os campos!');
+                return;
+            }
+            
+            const productIndex = products.findIndex(p => p.id === productId);
+            
+            if (productIndex !== -1) {
+                if (isEntry) {
+                    // Entrada de estoque
+                    products[productIndex].currentStock += quantity;
+                } else {
+                    // Saída de estoque
+                    if (products[productIndex].currentStock < quantity) {
+                        alert('Estoque insuficiente para esta saída!');
+                        return;
+                    }
+                    products[productIndex].currentStock -= quantity;
+                }
+                
+                // Registrar movimentação
+                const movement = {
+                    id: stockMovements.length + 1,
+                    productId,
+                    productName: products[productIndex].name,
+                    type: isEntry ? 'Entrada' : 'Saída',
+                    quantity,
+                    date,
+                    responsible
+                };
+                
+                stockMovements.push(movement);
+                
+                loadProducts();
+                loadStockProducts();
+                resetStockForm();
+                
+                alert(`Movimentação de ${isEntry ? 'entrada' : 'saída'} registrada com sucesso!`);
+            }
+        });
+
+        function resetStockForm() {
+            stockForm.reset();
+            entryAction.classList.add('selected');
+            exitAction.classList.remove('selected');
+            stockAlert.classList.add('hidden');
+            
+            // Definir data atual como padrão
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('stockDate').value = today;
+            
+            // Definir usuário logado como responsável padrão
+            document.getElementById('stockResponsible').value = loggedUser.textContent;
+        }
+
+        // Funções auxiliares
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('pt-BR');
+        }
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            // Definir data atual como padrão no formulário de estoque
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('stockDate').value = today;
+        });
+    </script>
+</body>
+</html>
